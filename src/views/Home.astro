@@ -1,0 +1,154 @@
+---
+import Base from '../layouts/Base.astro';
+import PecaCard from '../components/PecaCard.astro';
+import { rotas, t, type Lang } from '../i18n';
+import { getPecas, getDestaques, getCursos, foto } from '../lib/conteudo';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const pt = lang === 'pt';
+const [pecas, destaques, cursos] = await Promise.all([getPecas(), getDestaques(), getCursos()]);
+const [hero, detalhe, atelieImg] = await Promise.all([foto('comoda-olivia', 1), foto('luminaria-luiza', 2), foto('mesa-de-jantar-mandalas', 1)]);
+---
+<Base lang={lang} titulo="" overlay alt={rotas.home[pt ? 'en' : 'pt']}
+  descricao={pt
+    ? 'Ateliê Chico Margarita: móveis, luminárias e quadros autorais em madeira, com e sem marchetaria, feitos à mão em São Paulo. Peças únicas e cursos de marchetaria.'
+    : 'Ateliê Chico Margarita: authorial furniture, lamps and wall art in wood, with and without marquetry, handmade in São Paulo. Unique pieces and marquetry courses.'}>
+
+  <section class="hero">
+    <img class="hero__img" src={hero} alt={pt ? 'Detalhe da marchetaria de flores de cerejeira na cômoda Olívia' : 'Cherry blossom marquetry detail on the Olívia chest'} fetchpriority="high" />
+    <div class="hero__veu"></div>
+    <div class="wrap hero__txt">
+      <p class="eyebrow hero__eyebrow">{pt ? 'Ateliê · São Paulo · desde 2017' : 'Atelier · São Paulo · since 2017'}</p>
+      <h1 class="display">{s.heroTitulo[0]}<br /><em>{s.heroTitulo[1]}</em></h1>
+      <a href={rotas.pecas[lang]} class="btn">{s.verPecas}</a>
+    </div>
+  </section>
+
+  <section class="section manifesto">
+    <div class="wrap manifesto__grid">
+      <p class="eyebrow reveal">{pt ? 'Pura arte' : 'Pure art'}</p>
+      <div>
+        <p class="lead reveal">
+          {pt
+            ? 'Cada peça nasce de uma inspiração e é desenhada e executada pelas mãos do próprio Chico Margarita. Curvas lapidadas à mão, encaixes precisos, acabamentos naturais. Peças únicas ou em tiragens de poucas unidades — feitas para atravessar gerações.'
+            : 'Each piece is born from an inspiration, then designed and made by Chico Margarita’s own hands. Hand-shaped curves, precise joinery, natural finishes. One-offs or tiny editions — made to last for generations.'}
+        </p>
+        <a href={rotas.atelie[lang]} class="link reveal">{pt ? 'Conheça o ateliê' : 'Discover the atelier'}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="destaques">
+    <div class="wrap">
+      <div class="cabeca">
+        <h2 class="h2 reveal">{pt ? 'Obras' : 'Works'} <em>{pt ? 'selecionadas' : 'selected'}</em></h2>
+        <a href={rotas.pecas[lang]} class="link">{pt ? `Todas as ${pecas.length} peças` : `All ${pecas.length} works`}</a>
+      </div>
+      <div class="grade">
+        {destaques.map((p, i) => <PecaCard peca={p} lang={lang} grande={i === 0 || i === 4} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section marchetaria">
+    <div class="wrap marchetaria__grid">
+      <div class="marchetaria__img reveal"><img src={detalhe} alt={pt ? 'Marchetaria de narcisos na luminária Luiza' : 'Daffodil marquetry on the Luiza floor lamp'} loading="lazy" /></div>
+      <div class="marchetaria__txt">
+        <p class="eyebrow reveal">{pt ? 'Marchetaria' : 'Marquetry'}</p>
+        <h2 class="h2 reveal">{pt ? <>Quase <em>1.500</em> peças de madeira em uma só luminária</> : <>Nearly <em>1,500</em> pieces of wood in a single lamp</>}</h2>
+        <p class="reveal">{pt
+          ? 'Na luminária Luiza, a florada do narciso é desenhada lâmina a lâmina, com madeiras brasileiras de cores naturais — sem corantes, sem tonalizantes. É a arte milenar da marchetaria, levada ao limite.'
+          : 'On the Luiza lamp, the daffodil bloom is drawn veneer by veneer, in Brazilian woods of natural colour — no dyes, no stains. The ancient art of marquetry, taken to its limit.'}</p>
+        <a href={`${rotas.pecas[lang]}luminaria-luiza/`} class="link reveal">{pt ? 'Ver a luminária Luiza' : 'See the Luiza lamp'}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark cursos">
+    <div class="wrap">
+      <div class="cabeca">
+        <div>
+          <p class="eyebrow reveal">{pt ? 'Aprenda no ateliê' : 'Learn at the atelier'}</p>
+          <h2 class="h2 reveal">{pt ? <>Cursos de <em>marchetaria</em></> : <><em>Marquetry</em> courses</>}</h2>
+        </div>
+        <a href={rotas.cursos[lang]} class="btn">{pt ? 'Ver cursos e turmas' : 'Courses & dates'}</a>
+      </div>
+      <ol class="cursos__lista">
+        {cursos.map((c, i) => (
+          <li class="reveal">
+            <span class="cursos__n">0{i + 1}</span>
+            <h3 class="h3">{c.nome[lang]}</h3>
+            <p>{c.resumo[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="visita">
+    <img src={atelieImg} alt="" loading="lazy" class="visita__img" />
+    <div class="visita__veu"></div>
+    <div class="wrap visita__txt">
+      <p class="eyebrow reveal">{pt ? 'Showroom e oficinas' : 'Showroom & workshops'}</p>
+      <h2 class="h2 reveal">{pt ? <>Venha ver as peças <em>de perto</em></> : <>See the pieces <em>up close</em></>}</h2>
+      <p class="reveal">{pt ? 'Madeira se entende com o toque. Agende uma visita ao ateliê em São Paulo.' : 'Wood is understood through touch. Book a visit to our São Paulo atelier.'}</p>
+      <a href={rotas.visite[lang]} class="btn reveal">{s.agendarVisita}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; height: 100svh; min-height: 560px; color: var(--papel); overflow: hidden; }
+  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: zoom 14s ease-out both; }
+  @keyframes zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .hero__img { animation: none; } }
+  .hero__veu { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(21,19,17,.45) 0%, rgba(21,19,17,.05) 35%, rgba(21,19,17,.65) 100%); }
+  .hero__txt { position: relative; height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding-bottom: clamp(48px, 9vh, 110px); }
+  .hero__eyebrow { color: rgba(244,239,231,.8); margin-bottom: 20px; }
+  .hero h1 { margin-bottom: 40px; max-width: 12ch; }
+  .hero .btn:hover { background: var(--papel); color: var(--noite); border-color: var(--papel); }
+
+  .manifesto__grid { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
+  .manifesto .lead { max-width: 30ch; margin-bottom: 32px; }
+
+  .cabeca { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 56px; flex-wrap: wrap; }
+  .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px 32px; grid-auto-flow: dense; }
+  .grade :global(.card--grande) { grid-column: span 2; }
+  .destaques { padding-bottom: clamp(80px, 12vw, 180px); }
+
+  .marchetaria { background: var(--papel-2); }
+  .marchetaria__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(40px, 7vw, 120px); align-items: center; }
+  .marchetaria__img { aspect-ratio: 4 / 5; overflow: hidden; }
+  .marchetaria__img img { width: 100%; height: 100%; object-fit: cover; }
+  .marchetaria__txt .h2 { margin: 20px 0 28px; }
+  .marchetaria__txt p { color: var(--tinta-2); max-width: 46ch; margin-bottom: 28px; }
+
+  .cursos__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgba(244,239,231,.16); }
+  .cursos__lista li { padding: 36px 32px 0 0; }
+  .cursos__lista li + li { padding-left: 32px; border-left: 1px solid rgba(244,239,231,.16); }
+  .cursos__n { font-size: 12px; letter-spacing: .2em; color: var(--ouro); }
+  .cursos__lista h3 { margin: 18px 0 14px; }
+  .cursos__lista p { color: rgba(244,239,231,.68); font-size: 15px; }
+  .cursos .h2 { margin-top: 16px; }
+
+  .visita { position: relative; min-height: 80vh; display: flex; align-items: center; color: var(--papel); overflow: hidden; }
+  .visita__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .visita__veu { position: absolute; inset: 0; background: rgba(21,19,17,.55); }
+  .visita__txt { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .visita__txt .h2 { margin: 18px 0 20px; }
+  .visita__txt p { max-width: 40ch; color: rgba(244,239,231,.82); margin-bottom: 36px; }
+  .visita .eyebrow { color: rgba(244,239,231,.7); }
+  .visita .btn:hover { background: var(--papel); color: var(--noite); border-color: var(--papel); }
+
+  @media (max-width: 900px) {
+    .manifesto__grid, .marchetaria__grid { grid-template-columns: 1fr; }
+    .grade { grid-template-columns: 1fr 1fr; gap: 48px 20px; }
+    .cursos__lista { grid-template-columns: 1fr; }
+    .cursos__lista li, .cursos__lista li + li { padding: 32px 0; border-left: 0; border-bottom: 1px solid rgba(244,239,231,.16); }
+  }
+  @media (max-width: 560px) {
+    .grade { grid-template-columns: 1fr; }
+    .grade :global(.card--grande) { grid-column: auto; }
+  }
+</style>

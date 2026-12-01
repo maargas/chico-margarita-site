@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { rotas, t, type Lang } from '../i18n';
+import { foto } from '../lib/conteudo';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const pt = lang === 'pt';
+const [img1, img2] = await Promise.all([foto('cadeira-sabino', 0), foto('biombo-ginkgo', 1)]);
+---
+<Base lang={lang} ativo="atelie" titulo={s.nav.atelie} alt={rotas.atelie[pt ? 'en' : 'pt']}
+  descricao={pt
+    ? 'A história de Chico Margarita, designer-marceneiro: do primeiro curso de marcenaria em 2002 à fundação do ateliê em São Paulo. Processo artesanal e sustentabilidade.'
+    : 'The story of Chico Margarita, woodworker-designer: from his first woodworking course in 2002 to founding the atelier in São Paulo. Handmade process and sustainability.'}>
+  <section class="wrap topo">
+    <p class="eyebrow">{pt ? 'Designer-marceneiro' : 'Woodworker-designer'}</p>
+    <h1 class="display">{pt ? <>Mão, cabeça<br /><em>e coração</em></> : <>Hand, head<br /><em>and heart</em></>}</h1>
+  </section>
+
+  <section class="wrap bloco">
+    <img src={img1} alt={pt ? 'Cadeira Sabino' : 'Sabino chair'} class="reveal" />
+    <div class="texto">
+      <p class="lead reveal">{pt
+        ? 'Engenheiro de formação, Chico Margarita fez seu primeiro curso de marcenaria em 2002, como hobby. A paixão pela madeira virou ofício e, em 2017, ele fundou o ateliê em São Paulo.'
+        : 'An engineer by training, Chico Margarita took his first woodworking course in 2002, as a hobby. His passion for wood became a craft and, in 2017, he founded the atelier in São Paulo.'}</p>
+      <p class="reveal">{pt
+        ? 'Como um pintor que cria e pinta os próprios quadros, ele concebe e executa pessoalmente cada peça: design e execução passam pelas mesmas mãos. Primeiro ele se apaixona pela peça que imagina; só depois pensa em como torná-la possível. A técnica está a serviço da inspiração — nunca o contrário.'
+        : 'Like a painter who conceives and paints his own canvases, he personally designs and makes every piece: design and execution pass through the same hands. First he falls in love with the piece he imagines; only then does he work out how to make it possible. Technique serves inspiration — never the other way round.'}</p>
+      <p class="reveal">{pt
+        ? 'Linhas curvas lapidadas à mão, extremamente macias ao toque, encaixes ajustados um a um. Uma marcenaria que já não se vê com facilidade.'
+        : 'Curved lines shaped by hand, extremely soft to the touch, joints fitted one by one. A kind of woodworking rarely seen today.'}</p>
+    </div>
+  </section>
+
+  <section class="section on-dark sust">
+    <div class="wrap">
+      <p class="eyebrow">{pt ? 'Sustentabilidade' : 'Sustainability'}</p>
+      <h2 class="h2 sust__h">{pt ? <>Uma segunda e <em>longa vida</em> para a madeira</> : <>A second, <em>long life</em> for wood</>}</h2>
+      <div class="sust__grid">
+        <div class="reveal"><h3 class="h3">{pt ? 'Madeiras' : 'Woods'}</h3><p>{pt ? 'Brasileiras e de origem legal. Resíduos são reaproveitados ao máximo na produção.' : 'Brazilian and legally sourced. Offcuts are reused as much as possible.'}</p></div>
+        <div class="reveal"><h3 class="h3">{pt ? 'Acabamentos' : 'Finishes'}</h3><p>{pt ? 'Óleos naturais, carnaúba e cera de abelha, sem corantes nem tonalizantes.' : 'Natural oils, carnauba and beeswax, with no dyes or stains.'}</p></div>
+        <div class="reveal"><h3 class="h3">{pt ? 'Reflorestamento' : 'Reforestation'}</h3><p>{pt ? 'Cada peça vendida planta árvores nativas da Mata Atlântica, com a ONG Iniciativa Verde. Já são 319 árvores.' : 'Every piece sold plants native Atlantic Forest trees with the NGO Iniciativa Verde. 319 trees so far.'}</p></div>
+        <div class="reveal"><h3 class="h3">{pt ? 'Embalagens' : 'Packaging'}</h3><p>{pt ? 'Caixas de pinus reflorestado, papel kraft e papelão. Sem plástico.' : 'Reforested pine crates, kraft paper and cardboard. No plastic.'}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap bloco bloco--inv">
+    <div class="texto">
+      <p class="eyebrow">{pt ? 'Atemporal' : 'Timeless'}</p>
+      <p class="lead reveal">{pt
+        ? 'Peças assim não seguem modismos e dificilmente são substituídas. Acompanham a vida de quem as escolhe — e é aí que mora a verdadeira sustentabilidade.'
+        : 'Pieces like these follow no trend and are rarely replaced. They accompany the lives of those who choose them — and that is where true sustainability lies.'}</p>
+      <a class="btn" href={rotas.visite[lang]}>{s.agendarVisita}</a>
+    </div>
+    <img src={img2} alt={pt ? 'Biombo Ginkgo' : 'Ginkgo screen'} class="reveal" />
+  </section>
+</Base>
+
+<style>
+  .topo { padding-top: clamp(60px, 10vw, 140px); padding-bottom: clamp(48px, 6vw, 96px); }
+  .topo h1 { margin-top: 16px; }
+  .bloco { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vw, 120px); align-items: center; padding-bottom: clamp(80px, 12vw, 180px); }
+  .bloco img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .texto .lead { margin-bottom: 32px; }
+  .texto p:not(.lead) { color: var(--tinta-2); max-width: 52ch; }
+  .bloco--inv { padding-top: clamp(80px, 12vw, 180px); }
+  .bloco--inv .btn { margin-top: 16px; }
+  .sust__h { margin: 16px 0 64px; max-width: 18ch; }
+  .sust__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; }
+  .sust__grid h3 { margin-bottom: 12px; }
+  .sust__grid p { color: rgba(244,239,231,.7); font-size: 15px; }
+  @media (max-width: 900px) {
+    .bloco { grid-template-columns: 1fr; }
+    .sust__grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) { .sust__grid { grid-template-columns: 1fr; } }
+</style>

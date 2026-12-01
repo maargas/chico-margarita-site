@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import { rotas, t, whatsapp, formatTelefone, type Lang } from '../i18n';
+import { getConfig } from '../lib/conteudo';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const pt = lang === 'pt';
+const cfg = await getConfig();
+const CALENDLY = cfg.calendly;
+const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.enderecoMapa);
+---
+<Base lang={lang} ativo="visite" titulo={s.nav.visite} alt={rotas.visite[pt ? 'en' : 'pt']}
+  descricao={pt
+    ? 'Agende sua visita ao showroom e às oficinas do Ateliê Chico Margarita em São Paulo e conheça as peças de perto.'
+    : 'Book a visit to the showroom and workshops of Ateliê Chico Margarita in São Paulo and see the pieces up close.'}>
+  <section class="wrap visite">
+    <div class="info">
+      <p class="eyebrow">{pt ? 'Showroom e oficinas' : 'Showroom & workshops'}</p>
+      <h1 class="display">{pt ? <>Visite o <em>ateliê</em></> : <>Visit the <em>atelier</em></>}</h1>
+      <p class="lead">{pt
+        ? 'As peças ganham outra dimensão ao vivo: o veio, o toque, a luz atravessando a marchetaria. Escolha o melhor horário na agenda.'
+        : 'The pieces take on another dimension in person: the grain, the touch, light passing through the marquetry. Choose a time that suits you.'}</p>
+      <dl>
+        <dt>{pt ? 'Endereço' : 'Address'}</dt>
+        <dd><a class="link" href={mapa} target="_blank" rel="noopener">{cfg.endereco}</a></dd>
+        {cfg.horario[lang] && (<><dt>{pt ? 'Horário' : 'Opening hours'}</dt><dd>{cfg.horario[lang]}</dd></>)}
+        <dt>WhatsApp</dt>
+        <dd><a class="link" href={whatsapp(pt ? 'Olá! Gostaria de agendar uma visita ao ateliê.' : 'Hello! I would like to book a visit to the atelier.', cfg.whatsapp)} target="_blank" rel="noopener">{formatTelefone(cfg.whatsapp)}</a></dd>
+        <dt>E-mail</dt>
+        <dd><a class="link" href={`mailto:${cfg.email}`}>{cfg.email}</a></dd>
+      </dl>
+    </div>
+    <div class="agenda">
+      <div class="calendly-inline-widget" data-url={`${CALENDLY}?hide_gdpr_banner=1&background_color=f4efe7&text_color=1d1a16&primary_color=1d1a16`} style="min-width:280px;height:720px;"></div>
+      <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
+      <noscript><a class="btn" href={CALENDLY}>{s.agendarVisita}</a></noscript>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .visite { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(40px, 6vw, 96px); padding-top: clamp(60px, 10vw, 140px); padding-bottom: clamp(80px, 10vw, 160px); }
+  .info h1 { margin: 16px 0 28px; }
+  .info .lead { color: var(--tinta-2); max-width: 32ch; margin-bottom: 48px; }
+  dl { display: grid; gap: 6px; margin: 0; font-size: 15px; }
+  dt { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--tinta-2); margin-top: 16px; }
+  dd { margin: 0; }
+  .agenda { border: 1px solid var(--linha); background: var(--papel); }
+  @media (max-width: 900px) { .visite { grid-template-columns: 1fr; } }
+</style>

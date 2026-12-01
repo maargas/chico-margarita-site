@@ -1,0 +1,159 @@
+---
+import '../styles/global.css';
+import { rotas, t, type Lang, type Rota, whatsapp, formatTelefone } from '../i18n';
+import { getConfig } from '../lib/conteudo';
+const cfg = await getConfig();
+
+interface Props {
+  lang: Lang;
+  titulo: string;
+  descricao: string;
+  /** caminho equivalente no outro idioma */
+  alt: string;
+  ativo?: Rota;
+  overlay?: boolean;
+  imagem?: string;
+}
+const { lang, titulo, descricao, alt, ativo, overlay = false, imagem } = Astro.props;
+const s = t[lang];
+const outro: Lang = lang === 'pt' ? 'en' : 'pt';
+const nav: Rota[] = ['pecas', 'cursos', 'atelie', 'visite'];
+const tituloFinal = titulo ? `${titulo} — Chico Margarita` : 'Chico Margarita — Ateliê de móveis e arte em madeira';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang={lang === 'pt' ? 'pt-BR' : 'en'}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{tituloFinal}</title>
+  <meta name="description" content={descricao} />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang={lang === 'pt' ? 'pt-BR' : 'en'} href={canonical} />
+  <link rel="alternate" hreflang={outro === 'pt' ? 'pt-BR' : 'en'} href={new URL(alt, Astro.site)} />
+  <meta property="og:title" content={tituloFinal} />
+  <meta property="og:description" content={descricao} />
+  {imagem && <meta property="og:image" content={imagem} />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class:list={['header', { 'header--overlay': overlay }]} data-header>
+    <div class="wrap header__in">
+      <a href={rotas.home[lang]} class="logo" aria-label="Chico Margarita — início">
+        CHICO MARGARITA
+      </a>
+      <nav class="nav" aria-label="Principal">
+        {nav.map((r) => (
+          <a href={rotas[r][lang]} class:list={['nav__a', { 'is-on': ativo === r }]}>{s.nav[r]}</a>
+        ))}
+        <a href={alt} class="nav__lang" hreflang={outro}>{outro.toUpperCase()}</a>
+      </nav>
+      <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu-mobile" data-burger>
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile" id="menu-mobile" data-mobile hidden>
+    <nav class="mobile__nav" aria-label="Menu">
+      {nav.map((r) => <a href={rotas[r][lang]}>{s.nav[r]}</a>)}
+    </nav>
+    <a href={alt} class="mobile__lang">{lang === 'pt' ? 'English' : 'Português'}</a>
+  </div>
+
+  <main><slot /></main>
+
+  <footer class="footer on-dark">
+    <div class="wrap footer__grid">
+      <div>
+        <p class="footer__logo">CHICO MARGARITA</p>
+        <p class="footer__txt">{s.tagline}</p>
+      </div>
+      <div>
+        <p class="eyebrow">{lang === 'pt' ? 'Ateliê' : 'Atelier'}</p>
+        <p class="footer__txt">{cfg.endereco}<br />
+          {cfg.horario[lang] && <>{cfg.horario[lang]}<br /></>}
+          <a class="link" href={whatsapp('', cfg.whatsapp)}>{formatTelefone(cfg.whatsapp)}</a><br />
+          <a class="link" href={`mailto:${cfg.email}`}>{cfg.email}</a></p>
+      </div>
+      <div>
+        <p class="eyebrow">{lang === 'pt' ? 'Navegue' : 'Explore'}</p>
+        <p class="footer__txt footer__links">
+          {nav.map((r) => <a class="link" href={rotas[r][lang]}>{s.nav[r]}</a>)}
+          <a class="link" href={cfg.instagram} target="_blank" rel="noopener">Instagram</a>
+        </p>
+      </div>
+    </div>
+    <div class="wrap footer__base">{s.rodape}</div>
+  </footer>
+
+  <script>
+    const burger = document.querySelector<HTMLButtonElement>('[data-burger]')!;
+    const menu = document.querySelector<HTMLElement>('[data-mobile]')!;
+    burger.addEventListener('click', () => {
+      const open = burger.getAttribute('aria-expanded') !== 'true';
+      burger.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      document.body.style.overflow = open ? 'hidden' : '';
+      document.documentElement.classList.toggle('menu-open', open);
+    });
+    const header = document.querySelector('[data-header]')!;
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 40);
+    onScroll();
+    addEventListener('scroll', onScroll, { passive: true });
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>
+
+<style>
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--papel);
+    border-bottom: 1px solid transparent;
+    transition: background-color .35s ease, border-color .35s ease, color .35s ease;
+  }
+  .header.is-scrolled { border-color: var(--linha); }
+  .header--overlay { position: fixed; left: 0; right: 0; background: transparent; color: var(--papel); }
+  .header--overlay.is-scrolled { background: var(--papel); color: var(--tinta); }
+  :global(html.menu-open) .header { background: var(--noite); color: var(--papel); border-color: transparent; }
+  .header__in { display: flex; align-items: center; justify-content: space-between; height: 84px; }
+  .logo { font-family: var(--sans); font-weight: 400; font-size: 15px; letter-spacing: .32em; }
+  .nav { display: flex; align-items: center; gap: clamp(20px, 3vw, 44px); }
+  .nav__a, .nav__lang { font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; position: relative; padding: 6px 0; }
+  .nav__a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
+  .nav__a:hover::after, .nav__a.is-on::after { transform: scaleX(1); }
+  .nav__lang { opacity: .65; padding-left: clamp(20px, 3vw, 44px); border-left: 1px solid currentColor; }
+  .nav__lang:hover { opacity: 1; }
+  .burger { display: none; background: none; border: 0; color: inherit; width: 44px; height: 44px; padding: 10px; cursor: pointer; position: relative; }
+  .burger span { position: absolute; left: 10px; right: 10px; height: 1.5px; background: currentColor; transition: transform .3s ease, top .3s ease; }
+  .burger span:first-child { top: 17px; }
+  .burger span:last-child { top: 26px; }
+  .burger[aria-expanded='true'] span:first-child { top: 21px; transform: rotate(45deg); }
+  .burger[aria-expanded='true'] span:last-child { top: 21px; transform: rotate(-45deg); }
+  .mobile { position: fixed; inset: 0; z-index: 40; background: var(--noite); color: var(--papel); padding: 120px var(--gutter) 40px; display: flex; flex-direction: column; justify-content: space-between; }
+  .mobile[hidden] { display: none; }
+  .mobile__nav { display: flex; flex-direction: column; gap: 8px; }
+  .mobile__nav a { font-family: var(--serif); font-size: 44px; line-height: 1.2; }
+  .mobile__lang { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+  @media (max-width: 860px) {
+    .nav { display: none; }
+    .burger { display: block; }
+    .header__in { height: 68px; }
+  }
+  .footer { padding: 96px 0 32px; }
+  .footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 48px; }
+  .footer__logo { letter-spacing: .32em; font-size: 15px; margin-bottom: 20px; }
+  .footer__txt { color: rgba(244,239,231,.72); font-size: 15px; max-width: 34ch; }
+  .footer__links { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .footer .link { border-color: rgba(244,239,231,.2); }
+  .footer .eyebrow { margin-bottom: 16px; }
+  .footer__base { margin-top: 80px; padding-top: 24px; border-top: 1px solid rgba(244,239,231,.12); font-size: 12px; letter-spacing: .08em; color: rgba(244,239,231,.45); }
+  @media (max-width: 760px) { .footer__grid { grid-template-columns: 1fr; gap: 36px; } }
+</style>

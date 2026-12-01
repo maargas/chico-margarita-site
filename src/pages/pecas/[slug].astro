@@ -1,0 +1,10 @@
+---
+import View from '../../views/Peca.astro';
+import { getPecas } from '../../lib/conteudo';
+export async function getStaticPaths() {
+  const pecas = await getPecas();
+  return pecas.map((peca) => ({ params: { slug: peca.slug }, props: { peca } }));
+}
+const { peca } = Astro.props;
+---
+<View lang="pt" peca={peca} />

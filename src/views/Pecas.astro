@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import PecaCard from '../components/PecaCard.astro';
+import { rotas, t, categorias, type Lang, type Categoria } from '../i18n';
+import { getPecas, quadrosLegado as quadros } from '../lib/conteudo';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const pt = lang === 'pt';
+const pecas = await getPecas();
+const cats = (Object.keys(categorias) as Categoria[]).filter((c) => pecas.some((p) => p.categoria === c));
+---
+<Base lang={lang} ativo="pecas" titulo={s.nav.pecas} alt={rotas.pecas[pt ? 'en' : 'pt']}
+  descricao={pt
+    ? 'Catálogo de peças autorais do Ateliê Chico Margarita: cadeiras, bancos, mesas, cômodas, luminárias, abajures e quadros em madeira e marchetaria.'
+    : 'Catalogue of authorial works by Ateliê Chico Margarita: chairs, benches, tables, cabinets, lamps and marquetry wall art.'}>
+  <section class="topo wrap">
+    <p class="eyebrow">{pt ? 'Catálogo' : 'Catalogue'}</p>
+    <h1 class="display">{pt ? <>As <em>peças</em></> : <>The <em>works</em></>}</h1>
+    <p class="lead topo__lead">{pt
+      ? 'Cada peça é única ou parte de uma tiragem mínima. Também criamos sob encomenda, a partir das suas medidas e da sua história.'
+      : 'Every piece is unique or part of a minimal edition. We also create to commission, from your measurements and your story.'}</p>
+  </section>
+
+  <div class="filtros wrap" role="tablist" aria-label={pt ? 'Filtrar por categoria' : 'Filter by category'}>
+    <button class="filtro is-on" data-f="todas">{s.todas} <sup>{pecas.length}</sup></button>
+    {cats.map((c) => (
+      <button class="filtro" data-f={c}>{categorias[c][lang]} <sup>{pecas.filter((p) => p.categoria === c).length}</sup></button>
+    ))}
+    {quadros && <a class="filtro" href="#quadros">{s.quadros} <sup>{quadros.titulos.length}</sup></a>}
+  </div>
+
+  <section class="wrap grade" data-grade>
+    {pecas.map((p) => <div data-cat={p.categoria}><PecaCard peca={p} lang={lang} /></div>)}
+  </section>
+
+  {quadros && <section class="section quadros on-dark" id="quadros">
+    <div class="wrap">
+      <p class="eyebrow">{s.quadros}</p>
+      <h2 class="h2 quadros__h">{pt ? <>Quadros em <em>marchetaria</em></> : <><em>Marquetry</em> wall art</>}</h2>
+      <div class="quadros__grade">
+        {quadros.imagens.map((src) => <img src={src} alt="" loading="lazy" class="reveal" />)}
+      </div>
+      <ul class="quadros__lista">
+        {quadros.titulos.map((q) => <li>{q}</li>)}
+      </ul>
+      <a class="btn" href={rotas.visite[lang]}>{s.tenhoInteresse}</a>
+    </div>
+  </section>}
+</Base>
+
+<script>
+  const botoes = document.querySelectorAll<HTMLButtonElement>('button[data-f]');
+  const itens = document.querySelectorAll<HTMLElement>('[data-cat]');
+  botoes.forEach((b) => b.addEventListener('click', () => {
+    botoes.forEach((x) => x.classList.toggle('is-on', x === b));
+    const f = b.dataset.f;
+    itens.forEach((el) => { el.hidden = f !== 'todas' && el.dataset.cat !== f; });
+  }));
+</script>
+
+<style>
+  .topo { padding-top: clamp(60px, 10vw, 140px); padding-bottom: 56px; }
+  .topo h1 { margin: 16px 0 28px; }
+  .topo__lead { max-width: 34ch; color: var(--tinta-2); }
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 24px; padding-bottom: 24px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); margin-bottom: 56px; position: sticky; top: 84px; background: var(--papel); z-index: 5; }
+  @media (max-width: 860px) { .filtros { top: 68px; overflow-x: auto; flex-wrap: nowrap; } }
+  .filtro { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--tinta-2); cursor: pointer; white-space: nowrap; }
+  .filtro:hover, .filtro.is-on { color: var(--tinta); }
+  .filtro.is-on { border-bottom: 1px solid var(--tinta); }
+  .filtro sup { font-size: 9px; letter-spacing: 0; margin-left: 2px; }
+  .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px 32px; padding-bottom: clamp(80px, 10vw, 160px); }
+  .grade > [hidden] { display: none; }
+  @media (max-width: 900px) { .grade { grid-template-columns: 1fr 1fr; gap: 48px 20px; } }
+  @media (max-width: 560px) { .grade { grid-template-columns: 1fr; } }
+  .quadros__h { margin: 16px 0 56px; }
+  .quadros__grade { columns: 4 240px; column-gap: 16px; }
+  .quadros__grade img { width: 100%; margin-bottom: 16px; break-inside: avoid; }
+  .quadros__lista { list-style: none; padding: 0; margin: 48px 0; columns: 3 240px; font-size: 14px; color: rgba(244,239,231,.7); }
+  .quadros__lista li { padding: 6px 0; border-bottom: 1px solid rgba(244,239,231,.1); break-inside: avoid; }
+</style>

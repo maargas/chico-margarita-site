@@ -1,0 +1,15 @@
+# Reconstrói o site todo dia às 6h (horário de Brasília), para turmas que já passaram
+# sumirem sozinhas mesmo sem ninguém editar o painel.
+# Precisa do segredo DEPLOY_HOOK no GitHub (Settings > Secrets and variables > Actions),
+# com o endereço do "Deploy hook" criado na Cloudflare.
+name: Reconstruir diariamente
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+jobs:
+  reconstruir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chamar o deploy hook da Cloudflare
+        run: curl -fsS -X POST "${{ secrets.DEPLOY_HOOK }}"

@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import { rotas, t, whatsapp, formatPreco, type Lang } from '../i18n';
+import { mentoria } from '../data/cursos';
+import { getCursos, getConfig, foto } from '../lib/conteudo';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const pt = lang === 'pt';
+const [cursos, img, cfg] = await Promise.all([getCursos(), foto('luminaria-marias', 1), getConfig()]);
+const dataFmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(pt ? 'pt-BR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base lang={lang} ativo="cursos" titulo={s.nav.cursos} alt={rotas.cursos[pt ? 'en' : 'pt']}
+  descricao={pt
+    ? 'Cursos presenciais de marchetaria com corte a laser no Ateliê Chico Margarita, em São Paulo: Express, Completo (com software) e Incrustação. Mentoria para projetos personalizados.'
+    : 'In-person laser-cut marquetry courses at Ateliê Chico Margarita, São Paulo: Express, Complete (with software) and Inlay. Mentoring for custom projects.'}>
+  <section class="topo">
+    <div class="wrap topo__grid">
+      <div>
+        <p class="eyebrow">{pt ? 'Cursos presenciais · São Paulo' : 'In-person courses · São Paulo'}</p>
+        <h1 class="display">{pt ? <>Aprenda <em>marchetaria</em></> : <>Learn <em>marquetry</em></>}</h1>
+        <p class="lead">{pt
+          ? 'A arte milenar de compor desenhos com lâminas de madeira, unida à precisão do corte a laser. Turmas pequenas, dentro do ateliê, com o próprio Chico Margarita.'
+          : 'The ancient art of composing images with wood veneers, joined with the precision of laser cutting. Small groups, inside the atelier, taught by Chico Margarita himself.'}</p>
+      </div>
+      <img src={img} alt="" class="topo__img" />
+    </div>
+  </section>
+
+  <section class="wrap lista">
+    {cursos.map((c, i) => (
+      <article class="curso reveal" id={c.slug}>
+        <div class="curso__cab">
+          <span class="curso__n">0{i + 1}</span>
+          <h2 class="h2">{c.nome[lang]}</h2>
+        </div>
+        <div class="curso__corpo">
+          <p class="curso__resumo">{c.resumo[lang]}</p>
+          <ul class="curso__topicos">{c.topicos[lang].map((tp) => <li>{tp}</li>)}</ul>
+        </div>
+        <div class="curso__lado">
+          <dl>
+            <dt>{pt ? 'Carga horária' : 'Duration'}</dt>
+            <dd>{c.cargaHoraria ?? <span class="todo">{pt ? 'a definir' : 'tbc'}</span>}</dd>
+            <dt>{pt ? 'Investimento' : 'Fee'}</dt>
+            <dd class="curso__preco">{c.preco ? formatPreco(c.preco, lang) : <span class="todo">{pt ? 'a definir' : 'tbc'}</span>}</dd>
+            <dt>{s.proximasTurmas}</dt>
+            <dd>
+              {c.turmas.length === 0
+                ? <span>{pt ? 'Novas datas em breve' : 'New dates soon'}</span>
+                : c.turmas.map((tu) => (
+                  <div class="turma">
+                    <span>{dataFmt(tu.data)}{tu.horario && <small class="turma__h">{tu.horario}</small>}</span>
+                    {tu.linkPagamento
+                      ? <a class="link" href={tu.linkPagamento}>{s.inscrever}</a>
+                      : <span class="todo">link de pagamento</span>}
+                  </div>
+                ))}
+            </dd>
+          </dl>
+          <a class="btn btn--solid" href={c.turmas[0]?.linkPagamento ?? whatsapp(s.whatsappCurso(c.nome[lang]), cfg.whatsapp)} target="_blank" rel="noopener">
+            {c.turmas.length ? s.inscrever : (pt ? 'Quero ser avisado' : 'Notify me')}
+          </a>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="section on-dark mentoria">
+    <div class="wrap mentoria__grid">
+      <p class="eyebrow">{pt ? 'Individual' : 'One-to-one'}</p>
+      <div>
+        <h2 class="h2">{mentoria.nome[lang]}</h2>
+        <p class="lead">{mentoria.resumo[lang]}</p>
+        <a class="btn" href={whatsapp(s.whatsappCurso(mentoria.nome[lang]), cfg.whatsapp)} target="_blank" rel="noopener">{pt ? 'Conversar sobre meu projeto' : 'Discuss my project'}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .topo { padding: clamp(60px, 10vw, 140px) 0 clamp(60px, 8vw, 120px); }
+  .topo__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(40px, 6vw, 100px); align-items: end; }
+  .topo h1 { margin: 16px 0 28px; }
+  .topo .lead { color: var(--tinta-2); max-width: 32ch; }
+  .topo__img { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
+  .lista { padding-bottom: clamp(80px, 10vw, 160px); }
+  .curso { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: clamp(24px, 4vw, 64px); padding: 56px 0; border-top: 1px solid var(--linha); }
+  .curso__n { font-size: 12px; letter-spacing: .2em; color: var(--ouro); display: block; margin-bottom: 16px; }
+  .curso__resumo { font-family: var(--serif); font-size: 22px; line-height: 1.4; margin-bottom: 24px; }
+  .curso__topicos { padding: 0; margin: 0; list-style: none; color: var(--tinta-2); font-size: 15px; }
+  .curso__topicos li { padding: 8px 0; border-bottom: 1px solid var(--linha); }
+  .curso__topicos li::before { content: '—'; margin-right: 10px; color: var(--ouro); }
+  .curso__lado dl { margin: 0 0 28px; display: grid; gap: 6px; font-size: 15px; }
+  .curso__lado dt { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--tinta-2); margin-top: 12px; }
+  .curso__lado dd { margin: 0; }
+  .curso__preco { font-family: var(--serif); font-size: 26px; }
+  .turma { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+  .turma__h { display: block; font-size: 13px; color: var(--tinta-2); }
+  .mentoria__grid { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
+  .mentoria .lead { margin: 24px 0 36px; max-width: 36ch; color: rgba(244,239,231,.8); }
+  @media (max-width: 900px) {
+    .topo__grid, .curso, .mentoria__grid { grid-template-columns: 1fr; }
+  }
+</style>

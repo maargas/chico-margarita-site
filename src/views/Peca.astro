@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import PecaCard from '../components/PecaCard.astro';
+import { rotas, t, categorias, pecaUrl, whatsapp, formatPreco, type Lang } from '../i18n';
+import { getPecas, getConfig, type Peca } from '../lib/conteudo';
+interface Props { lang: Lang; peca: Peca }
+const { lang, peca } = Astro.props;
+const s = t[lang];
+const pt = lang === 'pt';
+const [pecas, cfg] = await Promise.all([getPecas(), getConfig()]);
+const nomeCompleto = !pt && peca.nomeEn ? peca.nomeEn : `${peca.tipo} ${peca.nome}`;
+const historia = !pt && peca.historiaEn.length ? peca.historiaEn : peca.historia;
+const faltaTraducao = !pt && !peca.historiaEn.length && peca.historia.length > 0;
+const [capa, ...resto] = peca.imagens;
+const relacionadas = pecas.filter((p) => p.categoria === peca.categoria && p.slug !== peca.slug).slice(0, 3);
+const resumo = historia.join(' ').slice(0, 155) || `${nomeCompleto} — ${categorias[peca.categoria][lang]}`;
+const situacaoTxt = { disponivel: null, encomenda: pt ? 'Sob encomenda' : 'Made to order', vendida: pt ? 'Vendida' : 'Sold' }[peca.situacao];
+---
+<Base lang={lang} ativo="pecas" titulo={nomeCompleto} descricao={resumo} imagem={capa}
+  alt={pecaUrl(pt ? 'en' : 'pt', peca.slug)}>
+  <article class="peca">
+    <div class="peca__galeria">
+      <figure class="peca__capa"><img src={capa} alt={nomeCompleto} fetchpriority="high" /></figure>
+      {resto.map((src, i) => (
+        <figure class="peca__foto"><img src={src} alt={`${nomeCompleto} — ${pt ? 'detalhe' : 'detail'} ${i + 2}`} loading="lazy" /></figure>
+      ))}
+    </div>
+
+    <aside class="peca__info">
+      <div class="peca__sticky">
+        <a href={rotas.pecas[lang]} class="eyebrow voltar">← {s.voltar}</a>
+        <p class="eyebrow">{categorias[peca.categoria][lang]}</p>
+        <h1 class="h2 peca__nome">{!pt && peca.nomeEn ? peca.nomeEn : <>{peca.tipo} <em>{peca.nome}</em></>}</h1>
+
+        {historia.length > 0 && (
+          <div class="peca__historia" lang={faltaTraducao ? 'pt-BR' : undefined}>
+            {faltaTraducao && <p class="aviso"><span class="todo">[EN translation pending]</span></p>}
+            {historia.map((par) => <p>{par}</p>)}
+          </div>
+        )}
+
+        <dl class="peca__ficha">
+          {peca.medidas.length > 0 && (<><dt>{s.medidas}</dt><dd>{[...new Set(peca.medidas)].map((m) => <span>{m}</span>)}</dd></>)}
+          <dt>{pt ? 'Valor' : 'Price'}</dt>
+          <dd class="peca__preco">{peca.situacao === 'vendida' ? situacaoTxt : formatPreco(peca.preco, lang)}</dd>
+          {situacaoTxt && peca.situacao !== 'vendida' && (<><dt>{pt ? 'Situação' : 'Status'}</dt><dd>{situacaoTxt}</dd></>)}
+        </dl>
+
+        {peca.premios.length > 0 && (
+          <div class="peca__premios">
+            <p class="eyebrow">{pt ? 'Premiada' : 'Award-winning'}</p>
+            {peca.premios.map((src) => <img src={src} alt={pt ? 'Selo de prêmio' : 'Award seal'} loading="lazy" />)}
+          </div>
+        )}
+
+        <div class="peca__acoes">
+          <a class="btn btn--solid" href={whatsapp(s.whatsappPeca(nomeCompleto), cfg.whatsapp)} target="_blank" rel="noopener">{s.tenhoInteresse}</a>
+          <a class="btn" href={rotas.visite[lang]}>{pt ? 'Ver no ateliê' : 'See it in person'}</a>
+        </div>
+        <p class="peca__nota">{pt
+          ? 'Peça feita à mão em madeira brasileira de origem legal, com acabamento natural. Pode ser produzida sob encomenda, com variações de madeira e medidas.'
+          : 'Handmade in legally sourced Brazilian wood with a natural finish. Can be made to order, with variations in wood and dimensions.'}</p>
+      </div>
+    </aside>
+  </article>
+
+  {relacionadas.length > 0 && (
+    <section class="wrap relacionadas">
+      <h2 class="h3">{pt ? 'Da mesma família' : 'From the same family'}</h2>
+      <div class="relacionadas__grade">
+        {relacionadas.map((p) => <PecaCard peca={p} lang={lang} />)}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .peca { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(32px, 5vw, 80px); padding: 0 var(--gutter); max-width: var(--max); margin: 0 auto; padding-top: 24px; }
+  .peca__galeria { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
+  .peca__galeria figure { margin: 0; background: var(--papel-2); overflow: hidden; }
+  .peca__capa { grid-column: 1 / -1; }
+  .peca__galeria img { width: 100%; height: 100%; object-fit: cover; }
+  .peca__foto { aspect-ratio: 1; }
+  .peca__sticky { position: sticky; top: 108px; padding-bottom: 48px; }
+  .voltar { display: inline-block; margin-bottom: 40px; }
+  .voltar:hover { color: var(--tinta); }
+  .peca__nome { margin: 12px 0 32px; }
+  .peca__historia { color: var(--tinta-2); font-size: 16px; max-height: 42vh; overflow: auto; padding-right: 8px; margin-bottom: 32px; }
+  .peca__ficha { display: grid; grid-template-columns: auto 1fr; gap: 14px 24px; padding: 24px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); margin: 0 0 32px; font-size: 15px; }
+  .peca__ficha dt { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--tinta-2); padding-top: 3px; }
+  .peca__ficha dd { margin: 0; display: flex; flex-direction: column; }
+  .peca__preco { font-family: var(--serif); font-size: 24px; line-height: 1.1; }
+  .peca__acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+  .peca__premios { margin-bottom: 32px; }
+  .peca__premios .eyebrow { margin-bottom: 12px; }
+  .peca__premios img { max-height: 120px; width: auto; }
+  .peca__nota { font-size: 13px; color: var(--tinta-2); }
+  .relacionadas { padding-top: clamp(80px, 10vw, 140px); padding-bottom: clamp(80px, 10vw, 140px); }
+  .relacionadas .h3 { margin-bottom: 40px; }
+  .relacionadas__grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  @media (max-width: 960px) {
+    .peca { grid-template-columns: 1fr; }
+    .peca__sticky { position: static; }
+    .peca__historia { max-height: none; }
+    .relacionadas__grade { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .peca__galeria { grid-template-columns: 1fr; }
+    .relacionadas__grade { grid-template-columns: 1fr; }
+  }
+</style>
