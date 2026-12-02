@@ -78,8 +78,13 @@ let cachePecas: Peca[] | null = null;
 export async function getPecas(): Promise<Peca[]> {
   if (cachePecas) return cachePecas;
   if (client && img) {
-    const docs: any[] = await client.fetch(`*[_type == "obra" && publicada != false && defined(slug.current) && count(fotos) > 0]
+    const docs: any[] = await client.fetch(`*[_type == "obra" && publicada != false && defined(slug.current) && count(fotos[defined(asset)]) > 0]
       | order(coalesce(ordem, 9999) asc, _createdAt desc)`);
+    // ignora fotos sem arquivo (ex.: upload que falhou)
+    for (const d of docs) {
+      d.fotos = d.fotos.filter((f: any) => f?.asset);
+      d.premios = (d.premios ?? []).filter((f: any) => f?.asset);
+    }
     cachePecas = docs.map((d) => ({
       slug: d.slug.current,
       nome: d.nome,
