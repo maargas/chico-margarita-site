@@ -6,7 +6,7 @@ import { schemaTypes } from './sanity/schemas';
 export default defineConfig({
   name: 'atelie',
   title: 'Ateliê Chico Margarita',
-  projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID,
+  projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID || 'fetvmiyi',
   dataset: import.meta.env.PUBLIC_SANITY_DATASET || 'production',
   plugins: [
     structureTool({

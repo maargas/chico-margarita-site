@@ -29,7 +29,7 @@ export type Peca = {
   destaque: boolean;
 };
 
-const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID as string | undefined;
+const projectId = (import.meta.env.PUBLIC_SANITY_PROJECT_ID as string | undefined) || 'fetvmiyi';
 export const usaSanity = Boolean(projectId);
 
 const client = usaSanity

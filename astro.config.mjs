@@ -5,7 +5,9 @@ import sanity from '@sanity/astro';
 import react from '@astrojs/react';
 
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
-const projectId = env.PUBLIC_SANITY_PROJECT_ID;
+// O ID do projeto não é segredo; fica fixo para a hospedagem não precisar de variável.
+const projectId = env.PUBLIC_SANITY_PROJECT_ID || 'fetvmiyi';
+process.env.PUBLIC_SANITY_PROJECT_ID ||= projectId;
 
 export default defineConfig({
   site: 'https://chicomargarita.com',
